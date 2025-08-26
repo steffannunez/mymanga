@@ -1,45 +1,31 @@
-import type { Flipbook } from '../pages/Home';
+import type { Flipbook } from '../services/flipbookService';
 import { useState } from 'react';
 import FlipbookViewer from './FlipbookViewer';
+import { flipbookService } from '../services/flipbookService';
 
 interface FlipbookListProps {
   flipbooks: Flipbook[];
   onShowUpload?: () => void;
+  onRefresh?: () => void;
 }
 
-export default function FlipbookList({ flipbooks, onShowUpload }: FlipbookListProps) {
+export default function FlipbookList({ flipbooks, onShowUpload, onRefresh }: FlipbookListProps) {
   const [selected, setSelected] = useState<Flipbook | null>(null);
 
   const handleDelete = async (filename: string) => {
     if (window.confirm('¿Estás seguro de que quieres eliminar este archivo?')) {
       try {
-        console.log('Eliminando archivo:', filename);
-        const encodedFilename = encodeURIComponent(filename);
-        console.log('Nombre codificado:', encodedFilename);
-        
-        const url = `http://localhost:3001/api/flipbooks/${encodedFilename}`;
-        console.log('URL de la petición:', url);
-        
-        const response = await fetch(url, {
-          method: 'DELETE',
-        });
-        
-        console.log('Respuesta del servidor:', response.status, response.statusText);
-        
-        if (response.ok) {
-          const result = await response.json();
-          console.log('Resultado:', result);
-          alert('Archivo eliminado correctamente');
-          // Recargar la página para actualizar la lista
-          window.location.reload();
+        await flipbookService.deleteFlipbook(filename);
+        alert('Archivo eliminado correctamente');
+        // Actualizar la lista
+        if (onRefresh) {
+          onRefresh();
         } else {
-          const errorData = await response.json();
-          console.error('Error del servidor:', errorData);
-          alert(`Error al eliminar el archivo: ${errorData.error || 'Error desconocido'}`);
+          window.location.reload();
         }
       } catch (error) {
-        console.error('Error de red:', error);
-        alert(`Error de conexión: ${error instanceof Error ? error.message : 'Error desconocido'}`);
+        console.error('Error al eliminar:', error);
+        alert(`Error al eliminar el archivo: ${error instanceof Error ? error.message : 'Error desconocido'}`);
       }
     }
   };
@@ -93,7 +79,7 @@ export default function FlipbookList({ flipbooks, onShowUpload }: FlipbookListPr
         >
             <div>
             <h3>Visualizando: {selected.name}</h3>
-            <FlipbookViewer file={selected.file} />
+            <FlipbookViewer file={selected.file} flipbookId={selected.id} />
             </div>
         </div>
         )}

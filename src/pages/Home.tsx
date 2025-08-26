@@ -1,32 +1,34 @@
 import { useEffect, useState } from 'react';
 import PDFUpload from '../components/PDFUpload';
 import FlipbookList from '../components/FlipbookList';
-
-export interface Flipbook {
-  id: string;
-  name: string;
-  file: string;
-}
+import { flipbookService, type Flipbook } from '../services/flipbookService';
 
 export default function Home() {
   const [flipbooks, setFlipbooks] = useState<Flipbook[]>([]);
   const [loading, setLoading] = useState(true);
   const [showUpload, setShowUpload] = useState(false);
 
+  const loadFlipbooks = async () => {
+    try {
+      const data = await flipbookService.getFlipbooks();
+      setFlipbooks(data);
+    } catch (error) {
+      console.error('Error al cargar flipbooks:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    fetch('/api/flipbooks')
-      .then(res => res.json())
-      .then(data => {
-        setFlipbooks(data);
-        setLoading(false);
-      });
+    loadFlipbooks();
   }, []);
 
-  const handleUpload = (file: File) => {
-    setFlipbooks(prev => [
-      ...prev,
-      { id: prev.length + 1 + '', name: file.name, file: file.name }
-    ]);
+  const handleUpload = async (_file: File) => {
+    try {
+      await loadFlipbooks(); // Recargar la lista después de subir
+    } catch (error) {
+      console.error('Error al actualizar lista:', error);
+    }
   };
 
   if (loading) return <div>Cargando...</div>;
@@ -36,7 +38,11 @@ export default function Home() {
       <h1>Resiliente Manga</h1>
       {showUpload && <PDFUpload onUpload={handleUpload} onClose={() => setShowUpload(false)} />}
       <div className='container'>
-        <FlipbookList flipbooks={flipbooks} onShowUpload={() => setShowUpload(true)} />
+        <FlipbookList 
+          flipbooks={flipbooks} 
+          onShowUpload={() => setShowUpload(true)} 
+          onRefresh={loadFlipbooks}
+        />
       </div>
       
     </div>

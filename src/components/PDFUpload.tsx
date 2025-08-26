@@ -1,3 +1,5 @@
+import { flipbookService } from '../services/flipbookService';
+
 interface PDFUploadProps {
   onUpload: (file: File) => void;
   onClose?: () => void;
@@ -7,16 +9,15 @@ export default function PDFUpload({ onUpload, onClose }: PDFUploadProps) {
   const handleChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      onUpload(file);
-
-      // Enviar el archivo al backend
-      const formData = new FormData();
-      formData.append('pdf', file);
-
-      await fetch('http://localhost:3001/upload', {
-        method: 'POST',
-        body: formData,
-      });
+      
+      try {
+        // Usar el servicio local en lugar del backend
+        await flipbookService.uploadPDF(file);
+        onUpload(file);
+      } catch (error) {
+        console.error('Error al subir el archivo:', error);
+        alert('Error al subir el archivo. Por favor, intenta de nuevo.');
+      }
     }
   };
 
