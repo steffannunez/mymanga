@@ -6,8 +6,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': 'http://localhost:3001',
-      '/archives': 'http://localhost:3001', // para servir los PDFs
+      '/api': 'http://backend:3002',
+      '/archives': 'http://backend:3002', // para servir los PDFs
     },
   },
 });

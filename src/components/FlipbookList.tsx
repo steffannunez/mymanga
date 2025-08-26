@@ -17,7 +17,7 @@ export default function FlipbookList({ flipbooks, onShowUpload }: FlipbookListPr
         const encodedFilename = encodeURIComponent(filename);
         console.log('Nombre codificado:', encodedFilename);
         
-        const url = `http://localhost:3001/api/flipbooks/${encodedFilename}`;
+        const url = `http://localhost:3002/api/flipbooks/${encodedFilename}`;
         console.log('URL de la petición:', url);
         
         const response = await fetch(url, {

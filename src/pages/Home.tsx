@@ -15,10 +15,28 @@ export default function Home() {
 
   useEffect(() => {
     fetch('/api/flipbooks')
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) {
+          throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        return res.json();
+      })
       .then(data => {
         setFlipbooks(data);
         setLoading(false);
+      })
+      .catch(error => {
+        console.error('Error fetching flipbooks:', error);
+        setLoading(false);
+        // Intentar con la URL directa del backend como fallback
+        fetch('http://localhost:3002/api/flipbooks')
+          .then(res => res.json())
+          .then(data => {
+            setFlipbooks(data);
+          })
+          .catch(err => {
+            console.error('Fallback also failed:', err);
+          });
       });
   }, []);
 
