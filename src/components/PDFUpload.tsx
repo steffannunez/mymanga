@@ -13,7 +13,7 @@ export default function PDFUpload({ onUpload, onClose }: PDFUploadProps) {
       const formData = new FormData();
       formData.append('pdf', file);
 
-      await fetch('http://localhost:3001/upload', {
+      await fetch('http://localhost:3002/upload', {
         method: 'POST',
         body: formData,
       });
