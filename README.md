@@ -100,10 +100,9 @@ npm run lint     # Ejecutar ESLint
 
 ## API Endpoints
 
-- `GET /api/flipbooks` - Listar todos los PDFs
-- `POST /upload` - Subir nuevo PDF
-- `DELETE /api/flipbooks/:filename` - Eliminar PDF
-- `GET /archives/:filename` - Descargar PDF
+- `GET /api/images` - Listar todas las imágenes
+- `GET /pages/:filename` - Servir archivos de imagen
+- `GET /test` - Endpoint de prueba del servidor
 
 ## Contribuir
 

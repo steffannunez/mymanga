@@ -1,62 +1,94 @@
-import { useEffect, useState } from 'react';
-import PDFUpload from '../components/PDFUpload';
-import FlipbookList from '../components/FlipbookList';
-
-export interface Flipbook {
-  id: string;
-  name: string;
-  file: string;
-}
+import { useState, useRef } from 'react';
+import ImageCarousel from '../components/ImageCarousel';
 
 export default function Home() {
-  const [flipbooks, setFlipbooks] = useState<Flipbook[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [showUpload, setShowUpload] = useState(false);
+  const [showImageCarousel, setShowImageCarousel] = useState(false);
+  const carouselRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    fetch('/api/flipbooks')
-      .then(res => {
-        if (!res.ok) {
-          throw new Error(`HTTP error! status: ${res.status}`);
-        }
-        return res.json();
-      })
-      .then(data => {
-        setFlipbooks(data);
-        setLoading(false);
-      })
-      .catch(error => {
-        console.error('Error fetching flipbooks:', error);
-        setLoading(false);
-        // Intentar con la URL directa del backend como fallback
-        fetch('http://localhost:3002/api/flipbooks')
-          .then(res => res.json())
-          .then(data => {
-            setFlipbooks(data);
-          })
-          .catch(err => {
-            console.error('Fallback also failed:', err);
-          });
-      });
-  }, []);
-
-  const handleUpload = (file: File) => {
-    setFlipbooks(prev => [
-      ...prev,
-      { id: prev.length + 1 + '', name: file.name, file: file.name }
-    ]);
+  const scrollLeft = () => {
+    if (carouselRef.current) {
+      carouselRef.current.scrollBy({ left: -300, behavior: 'smooth' });
+    }
   };
 
-  if (loading) return <div>Cargando...</div>;
+  const scrollRight = () => {
+    if (carouselRef.current) {
+      carouselRef.current.scrollBy({ left: 300, behavior: 'smooth' });
+    }
+  };
 
   return (
     <div>
       <h1>Resiliente Manga</h1>
-      {showUpload && <PDFUpload onUpload={handleUpload} onClose={() => setShowUpload(false)} />}
-      <div className='container'>
-        <FlipbookList flipbooks={flipbooks} onShowUpload={() => setShowUpload(true)} />
+      
+      {/* Carrusel horizontal de portadas */}
+      <div className="carousel-controls">
+        <button onClick={scrollLeft} className="carousel-btn" title="Anterior">
+          ‹
+        </button>
+        <button onClick={scrollRight} className="carousel-btn" title="Siguiente">
+          ›
+        </button>
       </div>
       
+      <div className="portadas-carousel" ref={carouselRef}>
+        <div className="portada-item">
+          <img 
+            src="/src/assets/portada1.jpeg" 
+            alt="Portada Capítulo 1"
+            className="cover-image"
+          />
+          <div className="cover-overlay">
+            Capítulo 1
+          </div>
+        </div>
+        
+        <div className="portada-item">
+          <img 
+            src="/src/assets/portada2.jpeg" 
+            alt="Portada Capítulo 2"
+            className="cover-image"
+          />
+          <div className="cover-overlay">
+            Capítulo 2
+          </div>
+        </div>
+        
+        {/* Puedes agregar más portadas aquí */}
+        <div className="portada-item">
+          <img 
+            src="/src/assets/portada3.png" 
+            alt="Portada Capítulo 3"
+            className="cover-image"
+          />
+          <div className="cover-overlay">
+            Capítulo 3
+          </div>
+        </div>
+        
+        <div className="portada-item">
+          <img 
+            src="/src/assets/portada4.jpeg" 
+            alt="Portada Capítulo 4"
+            className="cover-image"
+          />
+          <div className="cover-overlay">
+            Capítulo 4
+          </div>
+        </div>
+      </div>
+      
+      {showImageCarousel && <ImageCarousel onClose={() => setShowImageCarousel(false)} />}
+      
+      <div className="main-content">
+        <h2 className="subtitle">Visualizador de Imágenes</h2>
+        <button 
+          onClick={() => setShowImageCarousel(true)}
+          className="primary-button"
+        >
+          Ver Capítulo
+        </button>
+      </div>
     </div>
   );
 }
